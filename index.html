@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FrameCraft - Professional Video Editing Services</title>
+    
+    <style>
+        /* CSS Custom Properties - Enhanced Color Palette */
+        :root {
+            --bg-primary: #0A0A0F;
+            --bg-surface: #12121A;
+            --bg-deep: #06070B;
+            --accent-primary: #E8C97A;
+            --accent-secondary: #6C63FF;
+            --accent-tertiary: #FF6B6B;
+            --text-primary: #F0EEE8;
+            --text-muted: #8A8A9A;
+            --text-dim: #5A5A6A;
+            --success-green: #22C55E;
+            --warning-orange: #F97316;
+            --border-color: rgba(255, 255, 255, 0.07);
+            --border-hover: rgba(232, 201, 122, 0.3);
+            --blur-amount: 20px;
+            --transition-base: cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            
+            /* Enhanced Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            --space-2xl: 4rem;
+            --space-3xl: 6rem;
+            
+            /* Typography */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            /* Shadow System */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 16px 64px rgba(0, 0, 0, 0.6);
+            --shadow-glow: 0 0 24px rgba(232, 201, 122, 0.3);
+        }
+
+        /* Enhanced Google Fonts Import */
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-deep);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Enhanced Background Effects */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.04;
+            z-index: 1;
+            pointer-events: none;
+            background-image: 
+                repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 1px,
+                    rgba(255, 255, 255, 0.03) 1px,
+                    rgba(255, 255, 255, 0.03) 2px
+                );
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 20%, rgba(232, 201, 122, 0.08), transparent 40%),
+                        radial-gradient(circle at 70% 80%, rgba(108, 99, 255, 0.08), transparent 40%);
+            z-index: 1;
+            pointer-events: none;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Enhanced Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(6, 7, 11, 0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: all 0.4s var(--transition-smooth);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar.scrolled {
+            background: rgba(6, 7, 11, 0.98);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--accent-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        .logo-icon:first-child {
+            animation-delay: 0s;
+        }
+
+        .logo-icon:last-child {
+            animation-delay: 1.5s;
+        }
+
+        .nav-brand:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .nav-brand:hover .logo-icon {
+            animation-play-state: paused;
+            transform: rotateY(360deg);
+            transition: transform 0.6s ease;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: var(--space-xl);
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s var(--transition-smooth);
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: all 0.3s var(--transition-smooth);
+            transform: translateX(-50%);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--accent-primary), #d4af37);
+            color: var(--bg-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.3s var(--transition-smooth);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .nav-cta:hover::before {
+            left: 100%;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Enhanced Glassmorphism Card */
+        .glass-card {
+            background: rgba(18, 18, 26, 0.7);
+            backdrop-filter: blur(var(--blur-amount));
+            -webkit-backdrop-filter: blur(var(--blur-amount));
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+            border-color: var(--border-hover);
+        }
+
+        /* Enhanced Typography */
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Enhanced Sections */
+        .section {
+            padding: var(--space-3xl) var(--space-lg);
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            background: var(--bg-primary);
+        }
+
+        .section:not(:first-child) {
+            margin-top: -1px;
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            text-align: center;
+            margin-bottom: var(--space-md);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            margin-bottom: var(--space-2xl);
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        /* Modern Hero Section */
+        /* Enhanced Hero Section with Background */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1920&h=1080&fit=crop&crop=center');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                135deg,
+                rgba(10, 10, 15, 0.85) 0%,
+                rgba(10, 10, 15, 0.7) 50%,
+                rgba(10, 10, 15, 0.85) 100%
+            );
+            z-index: -1;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 700px;
+            animation: fadeInUp 1s ease-out;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(232, 201, 122, 0.15);
+            border: 1px solid rgba(232, 201, 122, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            color: var(--accent-primary);
+            margin-bottom: var(--space-lg);
+            animation: fadeInUp 1s ease-out 0.2s backwards, pulse 3s ease-in-out infinite;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            box-shadow: 0 0 20px rgba(232, 201, 122, 0.2);
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            animation: fadeInUp 1s ease-out 0.4s backwards, titleGlow 4s ease-in-out infinite;
+            text-shadow: 0 0 20px rgba(232, 201, 122, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-2xl);
+            font-weight: 400;
+            line-height: 1.5;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: var(--space-md);
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease-out 0.8s backwards;
+        }
+
+        .hero-buttons .btn {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .hero-buttons .btn:nth-child(2) {
+            animation-delay: 2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #d4af37);
+            color: var(--bg-primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 0 20px rgba(232, 201, 122, 0.2);
+            background: rgba(232, 201, 122, 0.05);
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, var(--accent-secondary), #5a52d5);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-tertiary:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 24px rgba(108, 99, 255, 0.4);
+        }
+
+        /* Testimonials Section */
+        .testimonials {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.05), rgba(232, 201, 122, 0.05));
+            position: relative;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-2xl);
+        }
+
+        .testimonial-card {
+            padding: var(--space-xl);
+            position: relative;
+            text-align: left;
+        }
+
+        .testimonial-card::before {
+            content: '"';
+            position: absolute;
+            top: var(--space-md);
+            left: var(--space-md);
+            font-size: 4rem;
+            color: var(--accent-primary);
+            opacity: 0.2;
+            font-family: var(--font-display);
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: var(--space-lg);
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+            color: var(--text-primary);
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .testimonial-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--bg-primary);
+        }
+
+        .testimonial-info h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .testimonial-info p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .testimonial-rating {
+            color: var(--accent-primary);
+            margin-bottom: var(--space-md);
+        }
+
+        /* Enhanced Features Section */
+        .features {
+            background: linear-gradient(180deg, transparent, rgba(232, 201, 122, 0.05), transparent);
+            position: relative;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-2xl);
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: var(--space-xl);
+            transition: all 0.4s var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .feature-icon-wrapper {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto var(--space-lg);
+            background: linear-gradient(135deg, rgba(232, 201, 122, 0.1), rgba(108, 99, 255, 0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            transform: rotateY(360deg);
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            filter: brightness(0) invert(1);
+        }
+
+        .feature-title {
+            font-size: 1.6rem;
+            margin-bottom: var(--space-md);
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .feature-description {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        /* Enhanced Portfolio Section */
+        .portfolio {
+            position: relative;
+        }
+
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: var(--space-xl);
+            margin-top: var(--space-2xl);
+        }
+
+        .portfolio-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.5s var(--transition-smooth);
+        }
+
+        .portfolio-item:hover {
+            transform: scale(1.05) translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .portfolio-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #1a1a2e, #0f0f1e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portfolio-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .portfolio-item:hover .portfolio-image img {
+            transform: scale(1.1);
+        }
+
+        .portfolio-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(232, 201, 122, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .portfolio-item:hover .portfolio-image::before {
+            transform: translateX(100%);
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: var(--space-xl);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-title {
+            font-size: 1.5rem;
+            margin-bottom: var(--space-sm);
+            transform: translateY(20px);
+            transition: transform 0.4s ease 0.1s;
+        }
+
+        .portfolio-item:hover .portfolio-title {
+            transform: translateY(0);
+        }
+
+        .portfolio-category {
+            color: var(--accent-primary);
+            font-size: 1rem;
+            font-weight: 500;
+            transform: translateY(20px);
+            transition: transform 0.4s ease 0.2s;
+        }
+
+        .portfolio-item:hover .portfolio-category {
+            transform: translateY(0);
+        }
+
+        .portfolio-tags {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .portfolio-tag {
+            background: rgba(232, 201, 122, 0.2);
+            color: var(--accent-primary);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Portfolio Section */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+
+        .portfolio-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .portfolio-item:hover {
+            transform: scale(1.03);
+        }
+
+        .portfolio-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #1a1a2e, #0f0f1e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--text-muted);
+        }
+
+        .portfolio-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: var(--space-lg);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .portfolio-item:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .portfolio-title {
+            font-size: 1.3rem;
+            margin-bottom: var(--space-xs);
+        }
+
+        .portfolio-category {
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+        }
+
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+            align-items: center;
+            margin-top: var(--space-xl);
+        }
+
+        .about-text {
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-lg);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: var(--space-lg);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+        }
+
+        /* Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-lg);
+            margin-top: var(--space-xl);
+        }
+
+        .service-card {
+            padding: var(--space-xl);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .service-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin: var(--space-md) 0;
+        }
+
+        .service-features {
+            list-style: none;
+            margin: var(--space-lg) 0;
+        }
+
+        .service-features li {
+            padding: var(--space-xs) 0;
+            color: var(--text-muted);
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .service-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success-green);
+        }
+
+        /* Contact Section */
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-2xl);
+            margin-top: var(--space-xl);
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            color: var(--accent-primary);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(232, 201, 122, 0.1);
+            border-radius: 50%;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .form-label {
+            font-weight: 500;
+        }
+
+        .form-input,
+        .form-textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: var(--space-md);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(232, 201, 122, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Client Portal Section */
+        .portal {
+            background: linear-gradient(135deg, rgba(108, 99, 255, 0.05), rgba(232, 201, 122, 0.05));
+        }
+
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .portal-search {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .portal-form {
+            display: flex;
+            gap: var(--space-sm);
+            max-width: 500px;
+            margin: 0 auto var(--space-lg);
+        }
+
+        .portal-input {
+            flex: 1;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .portal-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 12px rgba(232, 201, 122, 0.2);
+        }
+
+        .portal-button {
+            background: linear-gradient(135deg, var(--accent-secondary), #5a52d5);
+            color: white;
+            border: none;
+            padding: var(--space-md) var(--space-lg);
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .portal-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(108, 99, 255, 0.3);
+        }
+
+        .portal-error {
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            color: var(--warning-orange);
+            padding: var(--space-md);
+            border-radius: 8px;
+            margin-top: var(--space-md);
+            display: none;
+        }
+
+        .portal-error.show {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        /* Project Preview Section */
+        .project-preview {
+            display: none;
+            background: rgba(18, 18, 26, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            animation: slideInUp 0.6s ease;
+        }
+
+        .project-preview.show {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 500px;
+        }
+
+        .video-section {
+            position: relative;
+            background: var(--bg-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .video-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: blur(15px);
+            opacity: 0.3;
+            transition: all 0.6s ease;
+        }
+
+        .video-preview.unlocked {
+            filter: blur(0);
+            opacity: 1;
+        }
+
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            transition: all 0.6s ease;
+        }
+
+        .video-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: var(--space-lg);
+            color: var(--accent-primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .unlock-button {
+            background: linear-gradient(135deg, var(--accent-primary), #d4af37);
+            color: var(--bg-primary);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .unlock-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .unlock-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .details-section {
+            padding: var(--space-2xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .project-header {
+            margin-bottom: var(--space-xl);
+        }
+
+        .project-title {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: var(--space-sm);
+            color: var(--text-primary);
+        }
+
+        .project-status {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success-green);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: var(--space-lg);
+        }
+
+        .project-info {
+            display: grid;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(232, 201, 122, 0.1), rgba(108, 99, 255, 0.1));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .info-content h4 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-content p {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-lg);
+        }
+
+        .action-button {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .download-button {
+            background: linear-gradient(135deg, var(--success-green), #16a34a);
+            color: white;
+        }
+
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.3);
+        }
+
+        .share-button {
+            background: transparent;
+            color: var(--text-primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .share-button:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border-color);
+            padding: var(--space-2xl) var(--space-lg) var(--space-lg);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-xl);
+            margin-bottom: var(--space-lg);
+        }
+
+        .footer-section h3 {
+            margin-bottom: var(--space-md);
+            color: var(--accent-primary);
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            transform: translateY(-2px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+
+        /* Enhanced Animations and Keyframes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Enhanced Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 70px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 70px);
+                background: rgba(6, 7, 11, 0.98);
+                backdrop-filter: blur(24px);
+                flex-direction: column;
+                padding: var(--space-xl);
+                transition: left 0.3s ease;
+                z-index: 999;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .nav-link {
+                font-size: 1.1rem;
+                padding: var(--space-md) 0;
+                border-bottom: 1px solid var(--border-color);
+                width: 100%;
+                text-align: center;
+            }
+
+            .nav-cta {
+                margin-top: var(--space-lg);
+                width: 100%;
+                text-align: center;
+                padding: 1rem;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .features-grid,
+            .portfolio-grid,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+                gap: var(--space-lg);
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .portfolio-image {
+                height: 250px;
+            }
+
+            .testimonial-card {
+                padding: var(--space-lg);
+            }
+
+            .glass-card {
+                margin: var(--space-md) 0;
+            }
+
+            /* Enhanced Portal Mobile Styles */
+            .project-preview.show {
+                grid-template-columns: 1fr;
+                min-height: auto;
+            }
+
+            .video-section {
+                min-height: 300px;
+            }
+
+            .details-section {
+                padding: var(--space-lg);
+            }
+
+            .project-title {
+                font-size: 1.5rem;
+            }
+
+            .project-info {
+                gap: var(--space-md);
+            }
+
+            .info-item {
+                gap: var(--space-sm);
+            }
+
+            .info-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+
+            .info-content p {
+                font-size: 1rem;
+            }
+
+            .project-actions {
+                flex-direction: column;
+                gap: var(--space-sm);
+            }
+
+            .lock-icon {
+                font-size: 3rem;
+            }
+
+            .unlock-button {
+                padding: 0.75rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            /* Hero Section Mobile Styles */
+            .hero-background {
+                background-attachment: scroll;
+            }
+
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .hero-badge {
+                font-size: 0.8rem;
+                padding: 0.4rem 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .section-subtitle {
+                font-size: 1.1rem;
+            }
+
+            .feature-icon-wrapper {
+                width: 60px;
+                height: 60px;
+            }
+
+            .feature-icon {
+                font-size: 2rem;
+            }
+
+            .portfolio-image {
+                height: 200px;
+            }
+
+            .testimonial-avatar {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        /* Touch-friendly interactions for mobile */
+        @media (hover: none) and (pointer: coarse) {
+            .portfolio-item:active {
+                transform: scale(0.98);
+            }
+
+            .btn:active {
+                transform: scale(0.95);
+            }
+
+            .glass-card:active {
+                transform: scale(0.98);
+            }
+        }
+
+        /* Reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+
+            .hero-particles {
+                display: none;
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --border-color: rgba(255, 255, 255, 0.3);
+                --text-muted: #F0EEE8;
+            }
+
+            .glass-card {
+                border: 2px solid var(--text-primary);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(232, 201, 122, 0.3);
+            }
+            50% {
+                text-shadow: 0 0 30px rgba(232, 201, 122, 0.5), 0 0 40px rgba(232, 201, 122, 0.2);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(232, 201, 122, 0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 30px rgba(232, 201, 122, 0.4);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 767px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                height: 100vh;
+                background: var(--bg-surface);
+                flex-direction: column;
+                padding: var(--space-xl);
+                transition: right 0.3s ease;
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .about-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <a href="#home" class="nav-brand">
+            <span class="logo-icon">📹</span>
+            <span>FrameCraft</span>
+            <span class="logo-icon">📱</span>
+        </a>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#home" class="nav-link">Home</a></li>
+                    <li><a href="#portfolio" class="nav-link">Our Work</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#services" class="nav-link">Plans</a></li>
+                    <li><a href="#testimonials" class="nav-link">Testimonials</a></li>
+                    <li><a href="#contact" class="nav-link">Contact</a></li>
+                    <li><a href="#portal" class="nav-cta">Client Portal</a></li>
+                </ul>
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">☰</button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero section" id="home">
+            <div class="hero-background">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="hero-content">
+                <div class="hero-badge">✨ Professional Video Editing</div>
+                <h1 class="hero-title">FrameCraft</h1>
+                <p class="hero-subtitle">Transform your vision into cinematic masterpieces</p>
+                <div class="hero-buttons">
+                    <a href="#portfolio" class="btn btn-primary">View Our Work</a>
+                    <a href="#contact" class="btn btn-secondary">Start Your Project</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features section">
+            <h2 class="section-title gradient-text">Why Choose FrameCraft</h2>
+            <p class="section-subtitle">We turn your raw footage into cinematic masterpieces with cutting-edge technology and creative expertise</p>
+            
+            <div class="features-grid">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <span class="feature-icon">📹</span>
+                    </div>
+                    <h3 class="feature-title">Multi-Device Editing</h3>
+                    <p class="feature-description">Expert editing for all footage types - from 📱 smartphone videos to professional 📹 camera captures, ensuring optimal quality regardless of source.</p>
+                </div>
+                
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <span class="feature-icon">🎬</span>
+                    </div>
+                    <h3 class="feature-title">Cinematic Storytelling</h3>
+                    <p class="feature-description">Transform your raw footage into compelling narratives with professional editing, color grading, and sound design that captivates your audience.</p>
+                </div>
+                
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <span class="feature-icon">⚡</span>
+                    </div>
+                    <h3 class="feature-title">Quick Turnaround</h3>
+                    <p class="feature-description">Lightning-fast delivery without compromising quality. Our optimized workflow gets your edited videos ready when you need them.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section class="testimonials section" id="testimonials">
+            <h2 class="section-title gradient-text">Client Success Stories</h2>
+            <p class="section-subtitle">Hear what our clients have to say about their experience with FrameCraft</p>
+            
+            <div class="testimonials-grid">
+                <div class="testimonial-card glass-card">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"FrameCraft transformed our wedding footage into a cinematic masterpiece. Every moment was captured beautifully, and the editing was absolutely flawless. Highly recommended!"</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">RS</div>
+                        <div class="testimonial-info">
+                            <h4>Rahul Sharma</h4>
+                            <p>Wedding Client</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card glass-card">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"The team at FrameCraft understood our brand vision perfectly. Our corporate promo video exceeded expectations and helped us increase engagement by 300%."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">AP</div>
+                        <div class="testimonial-info">
+                            <h4>Anita Patel</h4>
+                            <p>Marketing Director</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="testimonial-card glass-card">
+                    <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+                    <p class="testimonial-text">"As a musician, the visual aspect is crucial. FrameCraft created a music video that perfectly captured the essence of our song. The editing was rhythmic and artistic."</p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">VK</div>
+                        <div class="testimonial-info">
+                            <h4>Vikram Kumar</h4>
+                            <p>Independent Artist</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Portfolio Section -->
+        <section class="portfolio section" id="portfolio">
+            <h2 class="section-title gradient-text">Our Creative Portfolio</h2>
+            <p class="section-subtitle">Explore our diverse range of video editing projects that showcase our creative expertise and technical excellence</p>
+            
+            <div class="portfolio-grid">
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=300&fit=crop&crop=center" alt="Wedding Highlights" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Wedding Highlights</h3>
+                        <p class="portfolio-category">Cinematic Wedding</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">4K</span>
+                            <span class="portfolio-tag">Color Graded</span>
+                            <span class="portfolio-tag">15 min</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=300&fit=crop&crop=center" alt="Corporate Promo" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Corporate Promo</h3>
+                        <p class="portfolio-category">Business Video</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">Professional</span>
+                            <span class="portfolio-tag">Motion Graphics</span>
+                            <span class="portfolio-tag">3 min</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=300&fit=crop&crop=center" alt="Music Video" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Music Video</h3>
+                        <p class="portfolio-category">Creative Editing</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">Artistic</span>
+                            <span class="portfolio-tag">Visual Effects</span>
+                            <span class="portfolio-tag">4 min</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&h=300&fit=crop&crop=center" alt="Social Content" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Social Content</h3>
+                        <p class="portfolio-category">Digital Marketing</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">Short Form</span>
+                            <span class="portfolio-tag">Trending</span>
+                            <span class="portfolio-tag">30 sec</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1581833971358-2c8b55038429?w=400&h=300&fit=crop&crop=center" alt="Documentary" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Documentary</h3>
+                        <p class="portfolio-category">Storytelling</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">Long Form</span>
+                            <span class="portfolio-tag">Interview</span>
+                            <span class="portfolio-tag">45 min</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="portfolio-item glass-card">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&h=300&fit=crop&crop=center" alt="Event Coverage" loading="lazy">
+                    </div>
+                    <div class="portfolio-overlay">
+                        <h3 class="portfolio-title">Event Coverage</h3>
+                        <p class="portfolio-category">Live Events</p>
+                        <div class="portfolio-tags">
+                            <span class="portfolio-tag">Multi-cam</span>
+                            <span class="portfolio-tag">Live Sound</span>
+                            <span class="portfolio-tag">20 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section class="about section" id="about">
+            <h2 class="section-title">About FrameCraft</h2>
+            <p class="section-subtitle">Your trusted partner in professional video editing</p>
+            
+            <div class="about-content">
+                <div class="about-text">
+                    <p>At FrameCraft, we're passionate about transforming raw footage into compelling visual stories. With over 5 years of experience in the industry, we've helped countless clients bring their vision to life through expert video editing.</p>
+                    <br>
+                    <p>Our team of skilled editors combines technical expertise with creative flair to deliver videos that captivate, engage, and inspire. Whether it's a wedding film, corporate presentation, or social media content, we approach every project with the same level of dedication and attention to detail.</p>
+                    <br>
+                    <p>We believe in the power of visual storytelling and are committed to helping our clients communicate their message effectively through beautifully crafted videos.</p>
+                </div>
+                
+                <div class="about-stats">
+                    <div class="stat-card glass-card">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Projects Completed</div>
+                    </div>
+                    
+                    <div class="stat-card glass-card">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label">Years Experience</div>
+                    </div>
+                    
+                    <div class="stat-card glass-card">
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Client Satisfaction</div>
+                    </div>
+                    
+                    <div class="stat-card glass-card">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Support Available</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services section" id="services">
+            <h2 class="section-title">Our Plans</h2>
+            <p class="section-subtitle">Choose the perfect editing package for your needs</p>
+            
+            <div class="services-grid">
+                <div class="service-card glass-card">
+                    <h3 class="feature-title">Basic Edit</h3>
+                    <div class="service-price">₹1,500</div>
+                    <p class="feature-description">Perfect for short videos and social media content</p>
+                    <ul class="service-features">
+                        <li>Up to 5 minutes footage</li>
+                        <li>Basic color correction</li>
+                        <li>Background music</li>
+                        <li>2 revisions</li>
+                        <li>3-day delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-secondary">Get Started</a>
+                </div>
+                
+                <div class="service-card glass-card">
+                    <h3 class="feature-title">Professional Edit</h3>
+                    <div class="service-price">₹3,500</div>
+                    <p class="feature-description">Ideal for events and corporate videos</p>
+                    <ul class="service-features">
+                        <li>Up to 20 minutes footage</li>
+                        <li>Advanced color grading</li>
+                        <li>Sound design & mixing</li>
+                        <li>Motion graphics</li>
+                        <li>5 revisions</li>
+                        <li>5-day delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-primary">Most Popular</a>
+                </div>
+                
+                <div class="service-card glass-card">
+                    <h3 class="feature-title">Cinematic Edit</h3>
+                    <div class="service-price">₹7,500</div>
+                    <p class="feature-description">Premium service for films and documentaries</p>
+                    <ul class="service-features">
+                        <li>Unlimited footage length</li>
+                        <li>Professional color grading</li>
+                        <li>Custom sound design</li>
+                        <li>Visual effects</li>
+                        <li>Unlimited revisions</li>
+                        <li>Priority delivery</li>
+                    </ul>
+                    <a href="#contact" class="btn btn-secondary">Get Started</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="contact section" id="contact">
+            <h2 class="section-title">Get In Touch</h2>
+            <p class="section-subtitle">Let's discuss your video editing project</p>
+            
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="glass-card" style="padding: var(--space-xl);">
+                        <h3 style="margin-bottom: var(--space-lg);">Contact Information</h3>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📧</div>
+                            <div>
+                                <div style="font-weight: 500;">Email</div>
+                                <div style="color: var(--text-muted);">hello@framecraft.com</div>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📱</div>
+                            <div>
+                                <div style="font-weight: 500;">Phone</div>
+                                <div style="color: var(--text-muted);">+91 98765 43210</div>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">📍</div>
+                            <div>
+                                <div style="font-weight: 500;">Address</div>
+                                <div style="color: var(--text-muted);">Mumbai, Maharashtra, India</div>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-icon">⏰</div>
+                            <div>
+                                <div style="font-weight: 500;">Business Hours</div>
+                                <div style="color: var(--text-muted);">Mon - Sat: 9:00 AM - 8:00 PM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form glass-card" style="padding: var(--space-xl);">
+                    <h3 style="margin-bottom: var(--space-lg);">Send us a Message</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Project Details</label>
+                            <textarea class="form-textarea" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client Portal Section -->
+        <section class="portal section" id="portal">
+            <h2 class="section-title gradient-text">Client Portal</h2>
+            <p class="section-subtitle">Access your edited videos and project files securely</p>
+            
+            <div class="portal-container">
+                <div class="portal-search">
+                    <form class="portal-form" id="portalForm">
+                        <input type="text" class="portal-input" id="projectIdInput" placeholder="Enter your Project ID" required>
+                        <button type="submit" class="portal-button">Find Project</button>
+                    </form>
+                    
+                    <div class="portal-error" id="portalError">
+                        Project ID not found. Please check your ID and try again.
+                    </div>
+                    
+                    <p style="color: var(--text-muted); margin-top: var(--space-md); font-size: 0.9rem;">
+                        Your Project ID was shared by your video editor
+                    </p>
+                </div>
+
+                <!-- Project Preview Section -->
+                <div class="project-preview" id="projectPreview">
+                    <div class="video-section">
+                        <video class="video-preview" id="videoPreview" muted loop>
+                            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                        </video>
+                        <div class="video-overlay" id="videoOverlay">
+                            <div class="lock-icon">🔒</div>
+                            <button class="unlock-button" id="unlockButton">Unlock Now</button>
+                        </div>
+                    </div>
+                    
+                    <div class="details-section">
+                        <div class="project-header">
+                            <h3 class="project-title" id="projectTitle">Project Name</h3>
+                            <span class="project-status">✅ Ready for Download</span>
+                        </div>
+                        
+                        <div class="project-info">
+                            <div class="info-item">
+                                <div class="info-icon">👤</div>
+                                <div class="info-content">
+                                    <h4>Client Name</h4>
+                                    <p id="clientName">Client Name</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-icon">📅</div>
+                                <div class="info-content">
+                                    <h4>Completion Date</h4>
+                                    <p id="completionDate">Date</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-icon">💰</div>
+                                <div class="info-content">
+                                    <h4>Project Cost</h4>
+                                    <p id="projectCost">Amount</p>
+                                </div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <div class="info-icon">🎬</div>
+                                <div class="info-content">
+                                    <h4>Video Type</h4>
+                                    <p id="videoType">Professional Editing</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-actions">
+                            <a href="#" class="action-button download-button" id="downloadButton">
+                                ⬇️ Download
+                            </a>
+                            <button class="action-button share-button" id="shareButton">
+                                📤 Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FrameCraft</h3>
+                    <p style="color: var(--text-muted); line-height: 1.6;">
+                        Professional video editing services that bring your stories to life with cinematic quality and creative excellence.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">📷</a>
+                        <a href="#" class="social-link">🎬</a>
+                        <a href="#" class="social-link">📺</a>
+                        <a href="#" class="social-link">💼</a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Services</h3>
+                    <ul class="footer-links">
+                        <li><a href="#services">Basic Editing</a></li>
+                        <li><a href="#services">Professional Editing</a></li>
+                        <li><a href="#services">Cinematic Editing</a></li>
+                        <li><a href="#portfolio">Portfolio</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Company</h3>
+                    <ul class="footer-links">
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                        <li><a href="#portal">Client Portal</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Connect</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">hello@framecraft.com</a></li>
+                        <li><a href="#">+91 98765 43210</a></li>
+                        <li><a href="#">WhatsApp: +91 98765 43210</a></li>
+                        <li><a href="#">Mumbai, India</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2025 FrameCraft · All rights reserved · Designed with passion for video editing</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Project Data for Portal
+        const PROJECTS = [
+            {
+                id: "HARSH123",
+                clientName: "Harsh Sharma",
+                projectName: "Wedding Highlights Reel",
+                date: "12 May 2025",
+                amount: "₹2,500",
+                videoSrc: "https://www.w3schools.com/html/mov_bbb.mp4",
+                downloadUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+            },
+            {
+                id: "PRIYA456",
+                clientName: "Priya Mehta",
+                projectName: "Brand Promo Video",
+                date: "10 May 2025",
+                amount: "₹1,800",
+                videoSrc: "https://www.w3schools.com/html/mov_bbb.mp4",
+                downloadUrl: "https://www.w3schools.com/html/mov_bbb.mp4"
+            }
+        ];
+
+        // Enhanced DOM Elements
+        const navbar = document.getElementById('navbar');
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const navMenu = document.getElementById('navMenu');
+        const contactForm = document.getElementById('contactForm');
+        const portalForm = document.getElementById('portalForm');
+        const portalError = document.getElementById('portalError');
+        const loadingScreen = document.getElementById('loadingScreen');
+        // Loading Screen
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+            }, 1500);
+        });
+
+        // Particle Effect
+        // Particle system removed - hero section simplified
+
+        // Enhanced Mobile Menu Toggle
+        mobileMenuToggle.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            mobileMenuToggle.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
+        });
+
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                mobileMenuToggle.textContent = '☰';
+            });
+        });
+
+        // Enhanced Navbar scroll effect
+        let lastScrollY = 0;
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
+            
+            if (currentScrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            // Hide/show navbar based on scroll direction
+            if (currentScrollY > lastScrollY && currentScrollY > 100) {
+                navbar.style.transform = 'translateY(-100%)';
+            } else {
+                navbar.style.transform = 'translateY(0)';
+            }
+            
+            lastScrollY = currentScrollY;
+        });
+
+        // Enhanced Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offsetTop = target.offsetTop - 80;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.glass-card, .section-title, .section-subtitle').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Removed parallax effect to prevent overlapping issues
+
+        // Contact Form
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your message! We will get back to you soon.');
+            contactForm.reset();
+        });
+
+        // Enhanced Portal Form
+        portalForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const projectId = document.getElementById('projectIdInput').value.toUpperCase();
+            const project = PROJECTS.find(p => p.id === projectId);
+            
+            if (project) {
+                showProjectPreview(project);
+                portalError.classList.remove('show');
+            } else {
+                portalError.classList.add('show');
+                setTimeout(() => {
+                    portalError.classList.remove('show');
+                }, 3000);
+                hideProjectPreview();
+            }
+        });
+
+        // Show Project Preview
+        function showProjectPreview(project) {
+            const preview = document.getElementById('projectPreview');
+            const videoPreview = document.getElementById('videoPreview');
+            const videoOverlay = document.getElementById('videoOverlay');
+            const unlockButton = document.getElementById('unlockButton');
+            
+            // Update project details
+            document.getElementById('projectTitle').textContent = project.projectName;
+            document.getElementById('clientName').textContent = project.clientName;
+            document.getElementById('completionDate').textContent = project.date;
+            document.getElementById('projectCost').textContent = project.amount;
+            document.getElementById('videoType').textContent = 'Professional Editing';
+            
+            // Update download link
+            document.getElementById('downloadButton').href = project.downloadUrl;
+            
+            // Show preview with animation
+            preview.classList.add('show');
+            
+            // Reset video state
+            videoPreview.classList.remove('unlocked');
+            videoOverlay.classList.remove('hidden');
+            unlockButton.disabled = false;
+            unlockButton.textContent = 'Unlock Now';
+            
+            // Play video preview (muted)
+            videoPreview.play().catch(e => console.log('Video autoplay prevented'));
+            
+            // Scroll to preview
+            setTimeout(() => {
+                preview.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // Hide Project Preview
+        function hideProjectPreview() {
+            const preview = document.getElementById('projectPreview');
+            preview.classList.remove('show');
+        }
+
+        // Unlock Video Functionality
+        document.getElementById('unlockButton').addEventListener('click', function() {
+            const videoPreview = document.getElementById('videoPreview');
+            const videoOverlay = document.getElementById('videoOverlay');
+            
+            // Disable button during animation
+            this.disabled = true;
+            this.textContent = 'Unlocking...';
+            
+            // Simulate unlock process
+            setTimeout(() => {
+                // Unlock video
+                videoPreview.classList.add('unlocked');
+                videoOverlay.classList.add('hidden');
+                
+                // Update button
+                this.textContent = ' Unlocked';
+                this.style.background = 'linear-gradient(135deg, var(--success-green), #16a34a)';
+                
+                // Show success message
+                showNotification('Video unlocked successfully! You can now download your project.');
+            }, 1500);
+        });
+
+        // Share Functionality
+        document.getElementById('shareButton').addEventListener('click', function() {
+            const projectTitle = document.getElementById('projectTitle').textContent;
+            const shareText = `Check out my edited video: ${projectTitle} by FrameCraft!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: projectTitle,
+                    text: shareText,
+                    url: window.location.href
+                }).catch(err => console.log('Share cancelled'));
+            } else {
+                // Fallback: Copy to clipboard
+                navigator.clipboard.writeText(`${shareText} ${window.location.href}`).then(() => {
+                    showNotification('Link copied to clipboard!');
+                });
+            }
+        });
+
+        // Notification System
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--success-green), #16a34a);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                box-shadow: var(--shadow-lg);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+                font-weight: 600;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Add slide animations to CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            @keyframes slideInUp {
+                from { transform: translateY(30px); opacity: 0; }
+                to { transform: translateY(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Observe all sections with existing observer
+        document.querySelectorAll('.section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // Add hover effect to portfolio items
+        document.querySelectorAll('.portfolio-item').forEach(item => {
+            item.addEventListener('click', () => {
+                alert('Portfolio detail view would open here in a full application.');
+            });
+        });
+    </script>
+</body>
+</html>
